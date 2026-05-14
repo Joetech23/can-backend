@@ -1,0 +1,24 @@
+{
+  "name": "can-backend",
+  "version": "1.0.0",
+  "description": "Care Access Nigeria — Backend API (Node.js + Express)",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "echo 'Tests coming in Phase 2' && exit 0",
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.105.1",
+    "axios": "^1.15.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "nodemon": "^3.1.14",
+    "resend": "^6.12.3"
+  }
+}
