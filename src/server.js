@@ -18,19 +18,31 @@ const orgEnquiryRoutes   = require('./modules/org-enquiries/org-enquiries.routes
 const careRequestRoutes  = require('./modules/care-requests/care-requests.routes')
 const membershipRoutes   = require('./modules/memberships/memberships.routes')
 const webhookRoutes      = require('./modules/webhooks/paystack-webhook.routes')
+const homeCareRoutes     = require('./modules/home-care/home-care.routes')
 
 // ── App setup ─────────────────────────────────────────────────────────────────
 const app  = express()
 const PORT = process.env.PORT || 5000
 
-// ── Core middleware ───────────────────────────────────────────────────────────
+// ── CORS ─────────────────────────────────────────────────────────────────────
+// Allowed origins: always include localhost for local dev + any origins
+// set in env vars for staging/production.
+const ALLOWED_ORIGINS = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'https://careaccess.ng',
+  'https://www.careaccess.ng',
+  process.env.FRONTEND_URL,       // e.g. https://careaccess.ng (set on Railway)
+  process.env.STAGING_URL,        // optional staging URL
+].filter(Boolean)
+
 app.use(cors({
-  origin: [
-    'http://localhost:3000',
-    'https://careaccess.ng',
-    'https://can-cyan.vercel.app',
-    process.env.FRONTEND_URL
-  ].filter(Boolean),
+  origin(origin, callback) {
+    // Allow server-to-server requests (no Origin header) and Postman
+    if (!origin) return callback(null, true)
+    if (ALLOWED_ORIGINS.includes(origin)) return callback(null, true)
+    callback(new Error(`CORS: origin "${origin}" not allowed`))
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -70,6 +82,7 @@ app.use('/api/payments',      paymentRoutes)
 app.use('/api/org-enquiries', orgEnquiryRoutes)
 app.use('/api/care-requests', careRequestRoutes)
 app.use('/api/memberships',  membershipRoutes)
+app.use('/api/home-care',    homeCareRoutes)
 // /api/webhooks is mounted above express.json() — see comment near top of file
 
 // ── 404 + error handlers (must be last) ──────────────────────────────────────

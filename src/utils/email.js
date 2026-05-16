@@ -301,10 +301,54 @@ async function sendPaymentFailedEmail(to, name, plan) {
   }
 }
 
+/**
+ * Internal notification when a home care support request is submitted.
+ */
+async function sendHomeCareNotification({
+  full_name, phone, email, patient_location,
+  support_type, preferred_start_date, duration, setting, description,
+}) {
+  const settingLabel = setting === 'hospital' ? 'Hospital bedside support' : 'Home support'
+
+  const html = layout(`
+    ${heading('New Home Care Support Request')}
+    ${divider()}
+    <table cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 24px;">
+      ${infoRow('Name', full_name)}
+      ${infoRow('Phone', `<a href="tel:${phone}" style="color:#168ca2;">${phone}</a>`)}
+      ${infoRow('Email', `<a href="mailto:${email}" style="color:#168ca2;">${email}</a>`)}
+      ${infoRow('Location', patient_location)}
+      ${infoRow('Support type', support_type)}
+      ${infoRow('Start date', preferred_start_date)}
+      ${infoRow('Duration', duration)}
+      ${infoRow('Setting', settingLabel)}
+    </table>
+    ${divider()}
+    <p style="margin:0 0 8px;font-size:13px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Care Needs</p>
+    <div style="background:#F5F8FC;border-left:4px solid #168ca2;padding:16px;border-radius:0 8px 8px 0;margin:0 0 24px;">
+      <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">${description.replace(/\n/g, '<br/>')}</p>
+    </div>
+    ${para(`Reply directly to <a href="mailto:${email}" style="color:#168ca2;">${email}</a> or call <a href="tel:${phone}" style="color:#168ca2;">${phone}</a> to follow up.`)}
+  `)
+
+  const { error } = await resend.emails.send({
+    from:      FROM,
+    reply_to:  email,
+    to:        STAFF,
+    subject:   `Home care request: ${support_type} — ${full_name}`,
+    html,
+  })
+
+  if (error) {
+    console.error('[email] sendHomeCareNotification failed:', error)
+  }
+}
+
 module.exports = {
   sendWelcomeEmail,
   sendBookingConfirmation,
   sendContactNotification,
   sendOrgEnquiryNotification,
   sendPaymentFailedEmail,
+  sendHomeCareNotification,
 }
